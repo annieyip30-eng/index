@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>香港超市貨幣學習遊戲</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <style>
+        /* 基础样式 */
+        body {
+            font-family: 'Arial Rounded MT Bold', sans-serif;
+            background-color: #f9f9f9;
+        }
+        
+        .container {
+            max-width: 1200px;
+        }
+        
+        /* 货币样式 */
+        .coin, .note {
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .coin {
+            border-radius: 50%;
+            border: 2px solid #ddd;
+        }
+        
+        .note {
+            border-radius: 5px;
+            border: 2px solid #ddd;
+        }
+        
+        .coin:hover, .note:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .coin.selected, .note.selected {
+            border-color: #E63946;
+            background-color: rgba(230, 57, 70, 0.1);
+        }
+        
+        /* 按钮样式 */
+        .game-btn {
+            transition: all 0.2s;
+        }
+        
+        .game-btn:active {
+            transform: translateY(2px);
+        }
+        
+        /* 货币具体样式 */
+        .coin-10 { width: 40px; height: 40px; background-color: #e0e0e0; }
+        .coin-5 { width: 35px; height: 35px; background-color: #ffd700; }
+        .coin-2 { width: 30px; height: 30px; background-color: #e0e0e0; }
+        .coin-1 { width: 25px; height: 25px; background-color: #e0e0e0; }
+        .coin-05 { width: 20px; height: 20px; background-color: #cd7f32; font-size: 10px; }
+        
+        .note-200 { width: 140px; height: 70px; background-color: #d8bfd8; }
+        .note-100 { width: 130px; height: 65px; background-color: #f08080; }
+        .note-50 { width: 120px; height: 60px; background-color: #87cefa; }
+        .note-20 { width: 110px; height: 55px; background-color: #90ee90; }
+        
+        /* 导航栏样式 */
+        .navbar {
+            background-color: #E63946;
+            color: white;
+        }
+        
+        /* 游戏区域样式 */
+        .game-area {
+            min-height: 600px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar py-4 px-6 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <i class="fa fa-shopping-basket text-2xl mr-3"></i>
+                <h1 class="text-xl md:text-2xl font-bold">香港超市貨幣學習遊戲</h1>
+            </div>
+            <div class="hidden md:flex space-x-6">
+                <a href="#home" class="hover:text-yellow-200 transition-colors">首頁</a>
+                <a href="#how-to-play" class="hover:text-yellow-200 transition-colors">遊戲說明</a>
+                <a href="#game" class="hover:text-yellow-200 transition-colors">開始遊戲</a>
+            </div>
+            <button class="md:hidden text-xl">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 首页横幅 -->
+    <section id="home" class="bg-gradient-to-r from-blue-50 to-purple-50 py-12 px-6">
+        <div class="container mx-auto text-center">
+            <h2 class="text-3xl md:text-4xl font-bold mb-4 text-[#1D3557]">
+                透過遊戲學習香港貨幣
+            </h2>
+            <p class="text-lg max-w-2xl mx-auto mb-8 text-gray-600">
+                專為小學二年級學生設計的互動遊戲，透過模擬超市購物，學習辨認貨幣和面額計算
+            </p>
+            <a href="#game" class="bg-[#E63946] text-white font-bold py-3 px-8 rounded-full inline-block game-btn">
+                立即開始 <i class="fa fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 游戏说明 -->
+    <section id="how-to-play" class="py-12 px-6 bg-white">
+        <div class="container mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold mb-8 text-center text-[#1D3557]">
+                遊戲說明
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <div class="bg-blue-50 p-6 rounded-lg text-center">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-signal text-2xl text-blue-600"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">選擇難度</h3>
+                    <p>三種難度級別，從簡單的硬幣支付到複雜的貨幣組合</p>
+                </div>
+                
+                <div class="bg-green-50 p-6 rounded-lg text-center">
+                    <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-shopping-cart text-2xl text-green-600"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">商品支付</h3>
+                    <p>根據顯示的商品價格，選擇正確的貨幣組合來支付</p>
+                </div>
+                
+                <div class="bg-yellow-50 p-6 rounded-lg text-center">
+                    <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-trophy text-2xl text-yellow-600"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">累積分數</h3>
+                    <p>每答對一題獲得10分，完成10題後查看總成績</p>
+                </div>
+            </div>
+            
+            <div class="mt-10 max-w-2xl mx-auto bg-gray-50 p-6 rounded-lg">
+                <h3 class="font-bold text-lg mb-3 text-center">學習目標</h3>
+                <ul class="list-disc pl-6 space-y-2">
+                    <li>認識香港各種紙幣和硬幣的面額</li>
+                    <li>練習貨幣組合，學習正確支付金額</li>
+                    <li>增強加法計算能力和金額概念</li>
+                    <li>培養日常購物的基本數學技能</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- 游戏区域 -->
+    <section id="game" class="py-12 px-6 bg-gray-50">
+        <div class="container mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold mb-8 text-center text-[#1D3557]">
+                開始遊戲
+            </h2>
+            
+            <div class="game-area bg-white rounded-xl shadow-lg p-6 max-w-4xl mx-auto">
+                <!-- 游戏开始界面 -->
+                <div id="start-screen">
+                    <div class="text-center mb-6">
+                        <h3 class="text-xl font-bold mb-4">選擇難度級別</h3>
+                        
+                        <div class="space-y-3 mb-8 max-w-md mx-auto">
+                            <button id="easy" class="w-full p-3 bg-green-100 text-green-800 font-bold rounded-lg text-left flex items-center">
+                                <span class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center mr-3">1</span>
+                                簡單級 ($1-$10，硬幣)
+                            </button>
+                            
+                            <button id="medium" class="w-full p-3 bg-yellow-100 text-yellow-800 font-bold rounded-lg text-left flex items-center">
+                                <span class="w-8 h-8 rounded-full bg-yellow-500 text-white flex items-center justify-center mr-3">2</span>
+                                中級 ($1-$50，硬幣和小額紙幣)
+                            </button>
+                            
+                            <button id="hard" class="w-full p-3 bg-red-100 text-red-800 font-bold rounded-lg text-left flex items-center">
+                                <span class="w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center mr-3">3</span>
+                                高級 ($1-$200，各種貨幣)
+                            </button>
+                        </div>
+                        
+                        <button id="start-game" class="bg-[#E63946] text-white font-bold p-3 px-8 rounded-lg game-btn" disabled>
+                            開始遊戲 <i class="fa fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 游戏主界面 -->
+                <div id="game-screen" style="display: none;">
+                    <!-- 状态栏 -->
+                    <div class="bg-gray-50 rounded-lg shadow-sm p-3 mb-4 flex flex-wrap justify-between">
+                        <div class="mb-2 sm:mb-0">
+                            <span class="font-bold">難度：</span>
+                            <span id="difficulty-display" class="px-2 py-1 bg-green-100 text-green-800 rounded"></span>
+                        </div>
+                        <div class="mb-2 sm:mb-0">
+                            <span class="font-bold">題目：</span>
+                            <span id="question-count" class="px-2 py-1 bg-blue-100 text-blue-800 rounded">1/10</span>
+                        </div>
+                        <div>
+                            <span class="font-bold">分數：</span>
+                            <span id="score-display" class="px-2 py-1 bg-purple-100 text-purple-800 rounded">0分</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- 商品题目区域 -->
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h3 class="text-lg font-bold mb-4">
+                                <i class="fa fa-shopping-basket text-[#E63946] mr-2"></i> 商品信息
+                            </h3>
+                            
+                            <div class="bg-white rounded-lg p-4 text-center mb-4 border border-gray-200">
+                                <h4 class="font-bold mb-2" id="product-name">蘋果</h4>
+                                <p class="text-2xl font-bold text-[#E63946]" id="product-price">$7.0</p>
+                                <p class="mt-2 text-gray-600">請選擇合適的貨幣支付這個商品</p>
+                            </div>
+                            
+                            <div id="payment-status" style="display: none; padding: 10px; border-radius: 5px; margin-bottom: 10px; text-align: center;"></div>
+                            
+                            <div class="flex gap-2">
+                                <button id="check-payment" class="flex-1 bg-[#457B9D] text-white font-bold p-2 rounded game-btn">
+                                    檢查支付
+                                </button>
+                                <button id="next-question" class="flex-1 bg-green-600 text-white font-bold p-2 rounded game-btn" style="display: none;">
+                                    下一題
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 货币选择区域 -->
+                        <div class="bg-gray-50 rounded-lg p-4">
+                            <h3 class="text-lg font-bold mb-4">
+                                <i class="fa fa-money text-[#457B9D] mr-2"></i> 選擇貨幣
+                            </h3>
+                            
+                            <div class="mb-6">
+                                <h4 class="font-bold mb-2">紙幣</h4>
+                                <div id="notes-container" class="flex flex-wrap gap-2">
+                                    <!-- 纸币将在这里生成 -->
+                                </div>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <h4 class="font-bold mb-2">硬幣</h4>
+                                <div id="coins-container" class="flex flex-wrap gap-2">
+                                    <!-- 硬币将在这里生成 -->
+                                </div>
+                            </div>
+                            
+                            <div class="border-t pt-3">
+                                <div class="flex justify-between mb-2">
+                                    <span class="font-bold">已選擇金額：</span>
+                                    <span id="selected-amount" class="text-xl font-bold text-[#E63946]">$0.0</span>
+                                </div>
+                                <button id="clear-selection" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold p-2 rounded game-btn">
+                                    清除選擇
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 结果界面 -->
+                <div id="result-screen" style="display: none;">
+                    <div class="text-center p-6">
+                        <div id="result-icon" class="text-5xl mb-3"></div>
+                        
+                        <h3 id="result-title" class="text-2xl font-bold mb-1"></h3>
+                        <p id="result-score" class="text-xl mb-6"></p>
+                        
+                        <div class="bg-gray-50 rounded-lg p-4 mb-6 text-left max-w-md mx-auto">
+                            <h4 class="font-bold mb-2">遊戲總結</h4>
+                            <p id="result-summary"></p>
+                        </div>
+                        
+                        <div class="flex gap-3 max-w-md mx-auto">
+                            <button id="play-again" class="flex-1 bg-[#E63946] text-white font-bold p-2 rounded game-btn">
+                                再玩一次
+                            </button>
+                            <button id="change-difficulty" class="flex-1 bg-gray-200 text-gray-800 font-bold p-2 rounded game-btn">
+                                更換難度
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-[#1D3557] text-white py-8 px-6">
+        <div class="container mx-auto text-center">
+            <p>香港超市貨幣學習遊戲 &copy; 2023</p>
+            <p class="mt-2 text-sm opacity-70">專為小學二年級學生設計的教育遊戲</p>
+        </div>
+    </footer>
+
+    <script>
+        // 游戏状态
+        let gameData = {
+            difficulty: null,
+            currentQuestion: 1,
+            totalQuestions: 10,
+            score: 0,
+            currentPrice: 0,
+            selectedAmount: 0,
+            selectedCurrency: []
+        };
+
+        // 商品名称列表
+        const productNames = [
+            "蘋果", "香蕉", "橙", "牛奶", "麵包", "雞蛋", "餅乾", "巧克力", 
+            "薯片", "可樂", "果汁", "糖果", "火腿", "芝士", "麥片", "乳酪",
+            "牛肉", "豬肉", "魚", "米", "麵條", "番茄", "土豆", "青菜"
+        ];
+
+        // 香港货币
+        const currencies = {
+            notes: [
+                { value: 200, text: "$200", class: "note-200" },
+                { value: 100, text: "$100", class: "note-100" },
+                { value: 50, text: "$50", class: "note-50" },
+                { value: 20, text: "$20", class: "note-20" }
+            ],
+            coins: [
+                { value: 10, text: "$10", class: "coin-10" },
+                { value: 5, text: "$5", class: "coin-5" },
+                { value: 2, text: "$2", class: "coin-2" },
+                { value: 1, text: "$1", class: "coin-1" },
+                { value: 0.5, text: "50¢", class: "coin-05" }
+            ]
+        };
+
+        // DOM元素
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const difficultyBtns = document.querySelectorAll('#easy, #medium, #hard');
+        const startGameBtn = document.getElementById('start-game');
+        const difficultyDisplay = document.getElementById('difficulty-display');
+        const questionCount = document.getElementById('question-count');
+        const scoreDisplay = document.getElementById('score-display');
+        const productName = document.getElementById('product-name');
+        const productPrice = document.getElementById('product-price');
+        const paymentStatus = document.getElementById('payment-status');
+        const checkPaymentBtn = document.getElementById('check-payment');
+        const nextQuestionBtn = document.getElementById('next-question');
+        const notesContainer = document.getElementById('notes-container');
+        const coinsContainer = document.getElementById('coins-container');
+        const selectedAmount = document.getElementById('selected-amount');
+        const clearSelectionBtn = document.getElementById('clear-selection');
+        const resultIcon = document.getElementById('result-icon');
+        const resultTitle = document.getElementById('result-title');
+        const resultScore = document.getElementById('result-score');
+        const resultSummary = document.getElementById('result-summary');
+        const playAgainBtn = document.getElementById('play-again');
+        const changeDifficultyBtn = document.getElementById('change-difficulty');
+
+        // 初始化货币按钮
+        function initCurrencyButtons() {
+            // 清空容器
+            notesContainer.innerHTML = '';
+            coinsContainer.innerHTML = '';
+
+            // 创建纸币按钮
+            currencies.notes.forEach(note => {
+                const noteEl = document.createElement('div');
+                noteEl.className = `note ${note.class}`;
+                noteEl.textContent = note.text;
+                noteEl.setAttribute('data-value', note.value);
+                
+                // 点击事件
+                noteEl.onclick = function() {
+                    selectCurrency(this);
+                };
+                
+                notesContainer.appendChild(noteEl);
+            });
+
+            // 创建硬币按钮
+            currencies.coins.forEach(coin => {
+                const coinEl = document.createElement('div');
+                coinEl.className = `coin ${coin.class}`;
+                coinEl.textContent = coin.text;
+                coinEl.setAttribute('data-value', coin.value);
+                
+                // 点击事件
+                coinEl.onclick = function() {
+                    selectCurrency(this);
+                };
+                
+                coinsContainer.appendChild(coinEl);
+            });
+        }
+
+        // 选择货币
+        function selectCurrency(element) {
+            const value = parseFloat(element.getAttribute('data-value'));
+            
+            // 检查是否已选中
+            if (element.classList.contains('selected')) {
+                // 取消选择
+                element.classList.remove('selected');
+                gameData.selectedAmount -= value;
+                
+                // 从选中列表中移除
+                const index = gameData.selectedCurrency.indexOf(value);
+                if (index > -1) {
+                    gameData.selectedCurrency.splice(index, 1);
+                }
+            } else {
+                // 选中
+                element.classList.add('selected');
+                gameData.selectedAmount += value;
+                gameData.selectedCurrency.push(value);
+            }
+            
+            // 更新显示的金额
+            selectedAmount.textContent = `$${gameData.selectedAmount.toFixed(1)}`;
+        }
+
+        // 清除选择
+        function clearSelection() {
+            // 移除所有选中状态
+            document.querySelectorAll('.selected').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            // 重置金额
+            gameData.selectedAmount = 0;
+            gameData.selectedCurrency = [];
+            selectedAmount.textContent = '$0.0';
+            
+            // 重置状态提示
+            paymentStatus.style.display = 'none';
+            checkPaymentBtn.style.display = 'block';
+            nextQuestionBtn.style.display = 'none';
+        }
+
+        // 根据难度过滤货币
+        function filterCurrencyByDifficulty() {
+            const notes = document.querySelectorAll('.note');
+            
+            if (gameData.difficulty === 'easy') {
+                // 简单级：隐藏所有纸币
+                notes.forEach(note => note.style.display = 'none');
+            } else if (gameData.difficulty === 'medium') {
+                // 中级：只显示$50及以下纸币
+                notes.forEach(note => {
+                    const value = parseFloat(note.getAttribute('data-value'));
+                    note.style.display = value > 50 ? 'none' : 'flex';
+                });
+            } else {
+                // 高级：显示所有纸币
+                notes.forEach(note => note.style.display = 'flex');
+            }
+        }
+
+        // 生成新题目
+        function generateNewQuestion() {
+            // 随机选择商品名称
+            const randomName = productNames[Math.floor(Math.random() * productNames.length)];
+            productName.textContent = randomName;
+            
+            // 根据难度生成价格
+            let price;
+            if (gameData.difficulty === 'easy') {
+                // 简单级：$1-$10，间隔0.5
+                price = (Math.floor(Math.random() * 20) + 2) * 0.5;
+            } else if (gameData.difficulty === 'medium') {
+                // 中级：$1-$50，间隔0.5
+                price = (Math.floor(Math.random() * 100) + 2) * 0.5;
+            } else {
+                // 高级：$1-$200，间隔1
+                price = Math.floor(Math.random() * 200) + 1;
+            }
+            
+            gameData.currentPrice = price;
+            productPrice.textContent = `$${price.toFixed(1)}`;
+        }
+
+        // 检查支付是否正确
+        function checkPayment() {
+            const difference = Math.abs(gameData.selectedAmount - gameData.currentPrice);
+            
+            // 显示结果
+            paymentStatus.style.display = 'block';
+            
+            if (difference < 0.01) { // 考虑浮点数精度问题
+                // 正确
+                paymentStatus.style.backgroundColor = '#d4edda';
+                paymentStatus.style.color = '#155724';
+                paymentStatus.innerHTML = '<i class="fa fa-check-circle mr-1"></i> 太棒了！支付金額正確！';
+                
+                // 加分
+                gameData.score += 10;
+                scoreDisplay.textContent = `${gameData.score}分`;
+            } else if (gameData.selectedAmount < gameData.currentPrice) {
+                // 金额不足
+                paymentStatus.style.backgroundColor = '#fff3cd';
+                paymentStatus.style.color = '#856404';
+                paymentStatus.innerHTML = `<i class="fa fa-exclamation-circle mr-1"></i> 金額不足，還差 $${(gameData.currentPrice - gameData.selectedAmount).toFixed(1)}`;
+            } else {
+                // 金额过多
+                paymentStatus.style.backgroundColor = '#fff3cd';
+                paymentStatus.style.color = '#856404';
+                paymentStatus.innerHTML = `<i class="fa fa-info-circle mr-1"></i> 支付過多，多付了 $${(gameData.selectedAmount - gameData.currentPrice).toFixed(1)}`;
+            }
+            
+            // 显示下一题按钮
+            checkPaymentBtn.style.display = 'none';
+            nextQuestionBtn.style.display = 'block';
+            
+            // 如果是最后一题，修改按钮文本
+            if (gameData.currentQuestion === gameData.totalQuestions) {
+                nextQuestionBtn.textContent = '查看結果';
+            }
+        }
+
+        // 加载下一题
+        function loadNextQuestion() {
+            gameData.currentQuestion++;
+            
+            if (gameData.currentQuestion > gameData.totalQuestions) {
+                // 游戏结束，显示结果
+                showResult();
+                return;
+            }
+            
+            // 更新题目计数
+            questionCount.textContent = `${gameData.currentQuestion}/${gameData.totalQuestions}`;
+            
+            // 清除之前的选择
+            clearSelection();
+            
+            // 生成新题目
+            generateNewQuestion();
+        }
+
+        // 显示结果
+        function showResult() {
+            gameScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            // 设置结果信息
+            if (gameData.score === gameData.totalQuestions * 10) {
+                resultIcon.className = 'fa fa-trophy text-yellow-500';
+                resultTitle.textContent = '太厲害了！滿分！';
+            } else if (gameData.score >= 60) {
+                resultIcon.className = 'fa fa-smile-o text-green-500';
+                resultTitle.textContent = '做得好！';
+            } else {
+                resultIcon.className = 'fa fa-meh-o text-orange-500';
+                resultTitle.textContent = '繼續努力！';
+            }
+            
+            resultScore.textContent = `得分：${gameData.score}/${gameData.totalQuestions * 10}`;
+            
+            // 生成总结
+            let summary = `你完成了全部 ${gameData.totalQuestions} 題，答對了 ${gameData.score / 10} 題。`;
+            resultSummary.textContent = summary;
+        }
+
+        // 开始游戏
+        function startGame() {
+            // 重置游戏数据
+            gameData.currentQuestion = 1;
+            gameData.score = 0;
+            gameData.selectedAmount = 0;
+            gameData.selectedCurrency = [];
+            
+            // 更新显示
+            questionCount.textContent = `1/${gameData.totalQuestions}`;
+            scoreDisplay.textContent = '0分';
+            selectedAmount.textContent = '$0.0';
+            
+            // 设置难度显示
+            if (gameData.difficulty === 'easy') {
+                difficultyDisplay.textContent = '簡單級';
+                difficultyDisplay.className = 'px-2 py-1 bg-green-100 text-green-800 rounded';
+            } else if (gameData.difficulty === 'medium') {
+                difficultyDisplay.textContent = '中級';
+                difficultyDisplay.className = 'px-2 py-1 bg-yellow-100 text-yellow-800 rounded';
+            } else {
+                difficultyDisplay.textContent = '高級';
+                difficultyDisplay.className = 'px-2 py-1 bg-red-100 text-red-800 rounded';
+            }
+            
+            // 根据难度过滤货币
+            filterCurrencyByDifficulty();
+            
+            // 生成第一题
+            generateNewQuestion();
+            
+            // 切换界面
+            startScreen.style.display = 'none';
+            gameScreen.style.display = 'block';
+        }
+
+        // 初始化事件监听
+        function initEventListeners() {
+            // 难度选择
+            difficultyBtns.forEach(btn => {
+                btn.onclick = function() {
+                    // 移除其他按钮的选中状态
+                    difficultyBtns.forEach(b => b.style.border = 'none');
+                    // 设置当前按钮为选中
+                    this.style.border = '2px solid #E63946';
+                    // 保存难度
+                    gameData.difficulty = this.id;
+                    // 启用开始游戏按钮
+                    startGameBtn.disabled = false;
+                };
+            });
+
+            // 开始游戏
+            startGameBtn.onclick = startGame;
+
+            // 检查支付
+            checkPaymentBtn.onclick = checkPayment;
+
+            // 下一题
+            nextQuestionBtn.onclick = loadNextQuestion;
+
+            // 清除选择
+            clearSelectionBtn.onclick = clearSelection;
+
+            // 再玩一次
+            playAgainBtn.onclick = function() {
+                resultScreen.style.display = 'none';
+                startGame();
+            };
+
+            // 更换难度
+            changeDifficultyBtn.onclick = function() {
+                resultScreen.style.display = 'none';
+                startScreen.style.display = 'block';
+                // 重置难度选择
+                difficultyBtns.forEach(b => b.style.border = 'none');
+                startGameBtn.disabled = true;
+            };
+
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        }
+
+        // 初始化游戏
+        function initGame() {
+            initCurrencyButtons();
+            initEventListeners();
+        }
+
+        // 启动游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>
